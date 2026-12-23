@@ -1,0 +1,80 @@
+---
+import { links, pages } from '../data/site';
+
+const onContact = /^\/(contact|thanks)/.test(Astro.url.pathname);
+---
+
+<footer>
+  {
+    !onContact && (
+      <div class="invite">
+        <h2>Come see me at Salon 212</h2>
+        <a class="button button-light" href="/services#visit">
+          Plan your visit
+        </a>
+      </div>
+    )
+  }
+  <div class="details">
+    <p>
+      Tamiko Andrews<br />
+      Salon 212, Saco, Maine
+    </p>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      {pages.map(({ label, href }) => <a href={href}>{label}</a>)}
+      <a href={links.shopKerastase}>Shop Kérastase</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding: 0 var(--gutter);
+    background: var(--ink);
+    color: var(--accent-light);
+  }
+
+  .invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block: var(--section) clamp(2.5rem, 5vw, 4.5rem);
+    border-bottom: 1px solid var(--accent-darker);
+  }
+
+  h2 {
+    max-width: 9em;
+    font-size: clamp(2.5rem, 7vw, 6.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--accent);
+  }
+
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    padding-block: 2.5rem;
+    font-size: 1rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0.5rem 1.75rem;
+  }
+
+  nav a {
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+</style>

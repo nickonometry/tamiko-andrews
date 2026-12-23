@@ -1,485 +1,501 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import tamiko from "../../src/assets/images/tamiko.jpeg";
-import { Image } from "astro:assets";
+import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import seated from '../assets/images/contact.jpeg';
+import standing from '../assets/images/tamiko.jpeg';
+import { links, services, wishes } from '../data/site';
 
-// Calculate years of experience from start date (2016)
-const startYear = 2016;
-const currentYear = new Date().getFullYear();
-const yearsExperience = currentYear - startYear;
+const statement =
+  'By focusing strictly on cutting and hair health rather than color, every appointment is unhurried, intentional, and tailored entirely to your hair’s natural texture, density, and daily routine.'.split(
+    ' '
+  );
+
+const credits = [
+  'New York Fashion Week',
+  'WNBA Unrivaled Media Day',
+  'NWSL Gifting Suite',
+  'L’Oréal East Academy',
+];
 ---
 
-<Layout title="Tamiko Andrews - An Accomplished Southern Maine Hair Stylist">
-  <main>
-    <!-- Decorative background elements -->
-    <div class="bg-accent"></div>
-    <div class="bg-circle"></div>
-
-    <div class="hero">
-      <!-- Left side: Name and intro -->
-      <div class="intro">
-        <div class="intro-inner">
-          <span class="eyebrow">Portland, Maine</span>
-          <h1 class="script-name">Tamiko Andrews</h1>
-          <div class="title-line">
-            <span class="line"></span>
-            <span class="title">Hair Stylist</span>
-            <span class="line"></span>
-          </div>
-          <p class="tagline">
-            Wearable cuts & elegant styles for your most beautiful moments
-          </p>
+<Layout
+  title="Tamiko Andrews | Precision Haircuts in Saco, Maine"
+  description="Precision cutting, luxury Kérastase scalp and hair treatments, and editorial styling with Tamiko Andrews at Salon 212 in Saco, Maine."
+  overlayHeader
+>
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-main">
+        <h1>A great haircut should feel effortless and grow out seamlessly.</h1>
+        <p>
+          Precision cutting, bespoke scalp and hair treatments, and luxury styling in a private
+          studio at Salon 212 in Saco, Maine.
+        </p>
+        <div class="actions">
+          <a class="button" href="/services#visit">Plan your visit</a>
+          <a href="/about">Meet Tamiko</a>
         </div>
       </div>
-
-      <!-- Center: Image with frame -->
-      <div class="image-container">
-        <div class="image-frame">
-          <div class="frame-accent"></div>
-          <Image
-            src={tamiko}
-            alt="Tamiko Andrews headshot"
-            densities={[1.5, 2]}
-            quality="mid"
-            width="420"
-            loading="eager"
-            class="headshot"
-          />
-          <div class="frame-border"></div>
-        </div>
-      </div>
-
-      <!-- Right side: Bio and CTA -->
-      <div class="content">
-        <div class="content-inner">
-          <p>
-            Tamiko is an accomplished hairstylist with {yearsExperience} years of expertise,
-            focusing on wearable cuts and elegant up styles. She currently
-            thrives at <em>House of J Henry</em> in Portland, Maine, where her talent and
-            passion for hairstyling shine through every client she touches—especially
-            brides, whom she loves making feel radiant on their special day.
-          </p>
-          <p>
-            Originally from Lewiston, Maine, Tamiko now resides in the
-            picturesque coastal town of Old Orchard Beach with her husband,
-            Nick, and their loyal companion, Harley, a mini Australian shepherd.
-            Beyond her artistic pursuits, she embraces the outdoors with
-            enthusiasm—skiing snow-covered slopes, soaking up the sun on the beach,
-            and gliding peacefully across the water on her paddleboard.
-          </p>
-        </div>
-      </div>
+      <ul class="facts">
+        <li><strong>11+ years</strong> behind the chair</li>
+        <li><strong>Kérastase</strong> Brand Artist and educator</li>
+        <li><strong>Editorial</strong> and event stylist</li>
+      </ul>
     </div>
-
-    <!-- Bottom decorative element -->
-    <div class="bottom-flourish">
-      <span class="diamond"></span>
+    <div class="hero-photo">
+      <Image
+        src={seated}
+        alt="Tamiko Andrews seated in a black salon chair, looking to the side, with long layered blonde hair"
+        widths={[480, 800, 1100, seated.width]}
+        sizes="(max-width: 960px) 100vw, 45vw"
+        quality="high"
+        loading="eager"
+      />
     </div>
-  </main>
+  </section>
+
+  <section class="statement">
+    <p>
+      {statement.map((word, i) => <span style={`--p:${(i / statement.length).toFixed(3)}`}>{word} </span>)}
+    </p>
+  </section>
+
+  <section class="menu">
+    <div class="menu-intro">
+      <h2>Cutting, treatments and styling</h2>
+      <p>Open a service to see what’s included, or start with what you’re after and I’ll suggest a visit.</p>
+      <h3 id="wishes">I’m after</h3>
+      <ul class="wishes" aria-labelledby="wishes">
+        {
+          wishes.map(({ text, visit }) => (
+            <li>
+              <a href={`/services?${new URLSearchParams(visit.map((slug) => ['visit', slug]))}#visit`}>{text}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      {
+        services.map(({ name, price, addOn, description, note }, i) => (
+          <details name="services" open={i === 0}>
+            <summary>
+              <h3>{name}</h3>
+              <span class="price">
+                {addOn && <small>Add-on</small>} ${price}
+              </span>
+              <span class="plus" aria-hidden="true" />
+            </summary>
+            <p>
+              {description} {note}
+            </p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="credits">
+    <h2>Backstage and on set</h2>
+    <ul>
+      {credits.map((credit) => <li>{credit}</li>)}
+    </ul>
+    <p>
+      I also travel across the region as an official Kérastase Brand Artist, educating fellow
+      stylists on advanced haircare rituals, product formulation, and luxury guest experiences.
+    </p>
+    <a class="button button-light" href={links.instagram}>See my work on Instagram</a>
+  </section>
+
+  <section class="meet">
+    <div class="meet-photo portrait">
+      <Image
+        src={standing}
+        alt="Tamiko Andrews smiling with hands on hips in a black T-shirt and jeans"
+        widths={[480, 800, 1100, standing.width]}
+        sizes="(max-width: 960px) 100vw, 60vw"
+        quality="high"
+      />
+    </div>
+    <div class="meet-text">
+      <h2>Editorial-level artistry, warm and down-to-earth hospitality</h2>
+      <p>
+        Whether you’re visiting my chair in Saco for a transformative shape or a restorative
+        Kérastase ritual, that’s what I bring to every single visit.
+      </p>
+      <a class="button" href="/about">More about me</a>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  /* Animations */
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(40px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .hero {
+    display: grid;
+    grid-template-columns: 55fr 45fr;
+    min-height: min(100dvh, 68rem);
   }
 
-  @keyframes fadeInLeft {
-    from {
-      opacity: 0;
-      transform: translateX(-40px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes fadeInRight {
-    from {
-      opacity: 0;
-      transform: translateX(40px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes expandWidth {
-    from { width: 0; }
-    to { width: 50px; }
-  }
-
-  @keyframes scaleIn {
-    from { transform: scale(0) rotate(45deg); }
-    to { transform: scale(1) rotate(45deg); }
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-
-  @keyframes shimmer {
-    0% { opacity: 0.3; }
-    50% { opacity: 0.6; }
-    100% { opacity: 0.3; }
-  }
-
-  main {
-    min-height: 100dvh;
-    width: 100%;
+  .hero-text {
     display: flex;
     flex-direction: column;
+    padding: calc(var(--header) + 1.5rem) clamp(1.5rem, 4vw, 4rem) 2.25rem var(--gutter);
+  }
+
+  .hero-main {
+    margin-block: auto;
+    padding-bottom: 2.5rem;
+  }
+
+  .hero-main p {
+    max-width: 34rem;
+    margin-top: 1.5rem;
+    font-size: 1.1875rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    padding: 40px;
+    gap: 1rem 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--accent-dark);
+    list-style: none;
+    line-height: 1.45;
+  }
+
+  .facts strong {
+    display: block;
+    font-family: var(--display);
+    font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+    font-weight: 400;
+  }
+
+  .hero-photo {
     position: relative;
     overflow: hidden;
   }
 
-  /* Background decorative elements */
-  .bg-accent {
+  /* Out of flow, so the text and viewport set the hero height. */
+  .hero-photo > :global(img) {
     position: absolute;
-    top: -20%;
-    right: -10%;
-    width: 50%;
-    height: 140%;
-    background: linear-gradient(135deg, var(--accent-light) 0%, transparent 70%);
-    transform: skewX(-12deg);
-    z-index: 0;
-    animation: fadeIn 1.5s ease-out;
-  }
-
-  .bg-circle {
-    position: absolute;
-    bottom: -30%;
-    left: -15%;
-    width: 500px;
-    height: 500px;
-    border: 1px solid var(--accent-dark);
-    border-radius: 50%;
-    opacity: 0.15;
-    z-index: 0;
-    animation: fadeIn 2s ease-out 0.5s both;
-  }
-
-  /* Main hero layout */
-  .hero {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 60px;
-    align-items: center;
-    max-width: 1400px;
+    inset: 0;
     width: 100%;
-    position: relative;
-    z-index: 1;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
   }
 
-  /* Left intro section */
-  .intro {
-    display: flex;
-    justify-content: flex-end;
-    animation: fadeInLeft 1s ease-out;
-  }
-
-  .intro-inner {
-    text-align: right;
-    max-width: 320px;
-  }
-
-  .eyebrow {
-    display: inline-block;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.25em;
-    color: #4a3f36;
-    margin-bottom: 1rem;
-    position: relative;
-  }
-
-  .eyebrow::before {
+  /* Fades the framed picture into the black wall so the menu stays legible. */
+  .hero-photo::after {
     content: '';
     position: absolute;
-    left: -60px;
-    top: 50%;
-    width: 40px;
-    height: 1px;
-    background: #4a3f36;
+    inset: 0 0 auto;
+    height: 32%;
+    background: linear-gradient(rgb(12 12 13 / 0.94) 35%, rgb(12 12 13 / 0));
   }
 
-  .script-name {
-    font-family: 'Allura', cursive;
-    font-size: 4.5rem;
-    color: var(--accent-darker);
-    line-height: 1;
-    margin-bottom: 0.5rem;
+  .statement {
+    padding: calc(var(--section) * 1.2) var(--gutter);
   }
 
-  .title-line {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 16px;
+  .statement p {
+    max-width: 24em;
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 4vw, 3.75rem);
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+    view-timeline: --statement block;
   }
 
-  .title-line .line {
-    height: 1px;
-    width: 50px;
-    background: linear-gradient(to right, transparent, var(--accent-dark));
-    animation: expandWidth 1s ease-out 0.5s both;
+  .menu {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 2.5rem clamp(2.5rem, 8vw, 8rem);
+    padding: var(--section) var(--gutter);
+    background: var(--paper);
   }
 
-  .title-line .line:last-child {
+  .menu-intro {
+    position: sticky;
+    top: calc(var(--header) + 2rem);
+    align-self: start;
+  }
+
+  .menu-intro p {
+    max-width: 26rem;
+    margin: 1.25rem 0 2rem;
+  }
+
+  .wishes {
+    margin-top: 0.5rem;
+    list-style: none;
+  }
+
+  .wishes a {
+    display: inline-block;
+    padding-block: 0.45rem;
+    font-size: 1.1875rem;
+    text-decoration: none;
+    background:
+      linear-gradient(var(--ink), var(--ink)) 0 86% / 0 1px no-repeat,
+      linear-gradient(var(--accent-dark), var(--accent-dark)) 0 86% / 100% 1px no-repeat;
+    transition: background-size 0.45s var(--ease);
+  }
+
+  .wishes a:is(:hover, :focus-visible) {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+
+  details {
+    border-top: 1px solid var(--accent);
+  }
+
+  details:last-child {
+    border-bottom: 1px solid var(--accent);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding-block: 1.6rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
     display: none;
   }
 
-  .title {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.3em;
-    color: #4a3f36;
-    font-weight: 400;
+  .price {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--display);
+    font-size: 1.4rem;
+    white-space: nowrap;
   }
 
-  .tagline {
-    margin-top: 1.5rem;
+  .price small {
+    margin-right: 0.4rem;
+    font-family: var(--text);
     font-size: 1rem;
-    font-style: italic;
     color: var(--accent-darker);
-    line-height: 1.6;
-    opacity: 0.85;
   }
 
-  /* Center image section */
-  .image-container {
-    position: relative;
-    animation: fadeInUp 1s ease-out 0.2s both;
+  .plus {
+    align-self: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    background:
+      linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 1.5px 100% no-repeat;
+    transition: background-size 0.3s var(--ease);
   }
 
-  .image-frame {
-    position: relative;
-    padding: 12px;
+  details[open] .plus {
+    background-size:
+      100% 1.5px,
+      1.5px 0;
   }
 
-  .frame-accent {
-    position: absolute;
-    top: -20px;
-    left: -20px;
-    right: 40px;
-    bottom: 40px;
-    background: var(--accent-gradient-dark);
-    z-index: -1;
-    animation: fadeIn 1s ease-out 0.4s both;
+  details p {
+    max-width: 38rem;
+    padding: 0 3rem 2rem 0;
   }
 
-  .frame-border {
-    position: absolute;
-    top: 30px;
-    left: 30px;
-    right: -10px;
-    bottom: -10px;
-    border: 1px solid var(--accent-dark);
-    z-index: -1;
-    animation: fadeIn 1s ease-out 0.6s both;
+  details::details-content {
+    height: 0;
+    overflow: clip;
   }
 
-  .headshot {
-    display: block;
-    width: 380px;
-    height: 520px;
+  details[open]::details-content {
+    height: auto;
+  }
+
+  .credits {
+    padding: var(--section) var(--gutter);
+    background: var(--accent-darker);
+    color: var(--paper);
+  }
+
+  .credits ul {
+    margin-block: clamp(2rem, 4vw, 3.5rem);
+    list-style: none;
+  }
+
+  .credits li {
+    padding-block: 0.12em;
+    border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 6.2vw, 5.9rem);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    color: var(--accent);
+    view-timeline: --credit block;
+  }
+
+  .credits li:last-child {
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  .credits p {
+    max-width: 38rem;
+    margin-bottom: 2rem;
+    font-size: 1.1875rem;
+  }
+
+  .meet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .meet-photo {
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  /* The original is shot wide; crop in to a waist-up portrait. */
+  .meet-photo > :global(img) {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    object-position: center 20%;
-    transition: transform 0.6s ease, filter 0.6s ease;
+    object-position: 50% 42%;
+    transform: scale(1.3);
+    transform-origin: 38% 45%;
   }
 
-  .image-frame:hover .headshot {
-    transform: scale(1.02);
+  .meet-text {
+    padding: var(--section) var(--gutter) var(--section) clamp(2.5rem, 6vw, 6rem);
   }
 
-  /* Right content section */
-  .content {
-    display: flex;
-    justify-content: flex-start;
-    animation: fadeInRight 1s ease-out 0.3s both;
+  .meet-text p {
+    max-width: 34rem;
+    margin: 1.5rem 0 2rem;
+    font-size: 1.1875rem;
   }
 
-  .content-inner {
-    max-width: 380px;
+  /* Colour only, so these also run with reduced motion. */
+  @supports (animation-timeline: view()) {
+    .statement span {
+      animation: ink-in linear both;
+      animation-timeline: --statement;
+      animation-range: cover calc(22% + var(--p) * 38%) cover calc(30% + var(--p) * 38%);
+    }
+
+    .credits li {
+      animation: spotlight linear both;
+      animation-timeline: --credit;
+      animation-range: cover 8% cover 92%;
+    }
   }
 
-  .content p {
-    font-size: 1.05rem;
-    line-height: 1.8;
-    color: var(--accent-darker);
-    margin-bottom: 1.5rem;
+  @keyframes ink-in {
+    from {
+      color: var(--dim-on-light);
+    }
   }
 
-  .content p em {
-    font-style: italic;
-    color: #4a3f36;
-    font-weight: 500;
+  @keyframes spotlight {
+    0%,
+    100% {
+      color: var(--dim-on-dark);
+    }
+    35%,
+    65% {
+      color: var(--accent);
+    }
   }
 
-  /* Bottom flourish */
-  .bottom-flourish {
-    position: absolute;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    animation: fadeIn 1s ease-out 1s both;
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        height 0.4s var(--ease),
+        content-visibility 0.4s allow-discrete;
+    }
+
+    @supports (animation-timeline: view()) {
+      .hero-photo > :global(img) {
+        animation: drift linear both;
+        animation-timeline: scroll();
+        animation-range: 0 100vh;
+      }
+    }
   }
 
-  .bottom-flourish .diamond {
-    display: block;
-    width: 8px;
-    height: 8px;
-    background: var(--accent-dark);
-    transform: rotate(45deg);
-    animation: float 3s ease-in-out infinite;
+  @keyframes drift {
+    to {
+      transform: translateY(9%) scale(1.06);
+    }
   }
 
-  /* Tablet */
-  @media screen and (max-width: 1200px) {
+  @media (max-width: 960px) {
     .hero {
-      gap: 40px;
-    }
-
-    .script-name {
-      font-size: 3.5rem;
-    }
-
-    .headshot {
-      width: 320px;
-      height: 440px;
-    }
-
-    .content p {
-      font-size: 1rem;
-    }
-  }
-
-  /* Mobile */
-  @media screen and (max-width: 900px) {
-    main {
-      padding: 0;
-      min-height: auto;
-    }
-
-    .bg-accent {
-      top: 0;
-      right: -30%;
-      width: 80%;
-      height: 60%;
-      transform: skewX(-8deg);
-    }
-
-    .bg-circle {
-      display: none;
-    }
-
-    .hero {
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto auto;
-      gap: 0;
-    }
-
-    .intro {
-      order: 2;
-      justify-content: center;
-      padding: 32px 24px 0;
-      animation: fadeInUp 0.8s ease-out;
-    }
-
-    .intro-inner {
-      text-align: center;
-      max-width: 100%;
-    }
-
-    .eyebrow::before {
-      display: none;
-    }
-
-    .script-name {
-      font-size: 3rem;
-    }
-
-    .title-line {
-      justify-content: center;
-    }
-
-    .title-line .line:first-child {
-      background: linear-gradient(to left, transparent, var(--accent-dark));
-    }
-
-    .title-line .line:last-child {
       display: block;
-      background: linear-gradient(to right, transparent, var(--accent-dark));
     }
 
-    .tagline {
-      margin-top: 1rem;
-      font-size: 0.95rem;
+    .hero-text {
+      padding: 2.5rem var(--gutter) 2.5rem;
     }
 
-    .image-container {
-      order: 1;
-      animation: fadeIn 0.8s ease-out;
+    .hero-photo {
+      aspect-ratio: 4 / 5;
     }
 
-    .image-frame {
-      padding: 0;
+    .hero-photo > :global(img) {
+      object-position: 50% 100%;
     }
 
-    .frame-accent,
-    .frame-border {
-      display: none;
+    .menu,
+    .meet {
+      grid-template-columns: 1fr;
     }
 
-    .headshot {
-      width: 100%;
-      height: 350px;
-      object-position: center 25%;
+    .menu-intro {
+      position: static;
     }
 
-    .image-frame:hover .headshot {
-      transform: none;
+    .meet-text {
+      padding: 3.5rem var(--gutter) 4.5rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .facts {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
     }
 
-    .content {
-      order: 3;
-      justify-content: center;
-      padding: 24px;
-      animation: fadeInUp 0.8s ease-out 0.2s both;
+    .facts strong {
+      display: inline;
     }
 
-    .content-inner {
-      max-width: 100%;
+    summary {
+      gap: 0.9rem;
     }
 
-    .content p {
-      font-size: 1rem;
-      line-height: 1.7;
-      margin-bottom: 1rem;
+    .price {
+      text-align: right;
     }
 
-    .bottom-flourish {
-      position: relative;
-      bottom: auto;
-      padding: 24px 0 32px;
+    .price small {
+      display: block;
+      margin: 0;
+      line-height: 1.2;
+      text-align: right;
+    }
+
+    details p {
+      padding-right: 0;
     }
   }
 </style>

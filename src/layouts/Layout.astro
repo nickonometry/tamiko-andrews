@@ -1,216 +1,43 @@
 ---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
 interface Props {
- title: string;
+  title: string;
+  description: string;
+  /** Lay the header over a dark photo that fills the right of the page. */
+  overlayHeader?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, description, overlayHeader = false } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
- <head>
-  <meta charset="UTF-8" />
-  <meta
-   name="description"
-   content="Astro description"
-  />
-  <meta
-   name="viewport"
-   content="width=device-width"
-  />
-  <link
-   rel="icon"
-   type="image/svg+xml"
-   href="/favicon.svg"
-  />
-  <meta
-   name="generator"
-   content={Astro.generator}
-  />
-  <link
-   rel="preconnect"
-   href="https://fonts.googleapis.com"
-  />
-  <link
-   rel="preconnect"
-   href="https://fonts.gstatic.com"
-   crossorigin
-  />
-  <link
-   href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
-   rel="stylesheet"
-  />
-  <link
-   rel="preconnect"
-   href="https://fonts.googleapis.com"
-  />
-  <link
-   rel="preconnect"
-   href="https://fonts.gstatic.com"
-   crossorigin
-  />
-  <link
-   href="https://fonts.googleapis.com/css2?family=Allura&display=swap"
-   rel="stylesheet"
-  />
-  <title>{title}</title>
- </head>
- <body>
-  <nav class="main-nav">
-    <a href="/" class="nav-logo">TA</a>
-    <div class="nav-links">
-      <a href="/" class="nav-link">Home</a>
-      <span class="nav-divider"></span>
-      <a href="https://www.instagram.com/tandrews_style" target="_blank" class="nav-link">Portfolio</a>
-      <span class="nav-divider"></span>
-      <a href="/contact" class="nav-link">Contact</a>
-    </div>
-  </nav>
-  <slot />
- </body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#e4d5c0" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&family=Tenor+Sans&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header overlay={overlayHeader} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
 </html>
-<style is:global>
- * {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
- }
-
- :root {
-  --accent: #e4d5c0;
-  --accent-light: #e8e3df;
-  --accent-dark: #b1a595;
-  --accent-darker: #63574d;
-  --accent-gradient: linear-gradient(to right, var(--accent), var(--accent-light));
-  --accent-gradient-dark: linear-gradient(to right, var(--accent-dark), var(--accent-darker));
- }
-
- html {
-  height: 100dvh;
-  width: 100vw;
- }
-
- body {
-  height: 100%;
-  width: 100%;
-  font-family: 'Playfair Display', serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-  background: #faf9f7;
-  background: var(--accent-gradient);
-  padding: 0;
-  margin: 0;
- }
-
- .inline-stack {
-  display: flex;
-  gap: 24px;
- }
-
- .block-stack {
-  display: grid;
-  gap: 24px;
- }
-
- /* Navigation */
- .main-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 40px;
-  background: linear-gradient(to bottom, rgba(250, 249, 247, 0.95), rgba(250, 249, 247, 0));
-  animation: fadeInNav 1s ease-out;
- }
-
- @keyframes fadeInNav {
-  from {
-   opacity: 0;
-   transform: translateY(-20px);
-  }
-  to {
-   opacity: 1;
-   transform: translateY(0);
-  }
- }
-
- .nav-logo {
-  font-family: 'Allura', cursive;
-  font-size: 2rem;
-  color: #4a3f36;
-  text-decoration: none;
-  transition: color 0.3s ease;
- }
-
- .nav-logo:hover {
-  color: var(--accent-darker);
- }
-
- .nav-links {
-  display: flex;
-  align-items: center;
-  gap: 24px;
- }
-
- .nav-link {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: #4a3f36;
-  text-decoration: none;
-  position: relative;
-  padding: 4px 0;
-  transition: color 0.3s ease;
- }
-
- .nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: #4a3f36;
-  transition: width 0.3s ease;
- }
-
- .nav-link:hover {
-  color: var(--accent-darker);
- }
-
- .nav-link:hover::after {
-  width: 100%;
- }
-
- .nav-divider {
-  width: 4px;
-  height: 4px;
-  background: var(--accent-dark);
-  transform: rotate(45deg);
-  opacity: 0.5;
- }
-
- @media screen and (max-width: 600px) {
-  .main-nav {
-   padding: 16px 20px;
-  }
-
-  .nav-links {
-   gap: 16px;
-  }
-
-  .nav-link {
-   font-size: 0.7rem;
-   letter-spacing: 0.15em;
-  }
-
-  .nav-divider {
-   width: 3px;
-   height: 3px;
-  }
- }
-</style>
