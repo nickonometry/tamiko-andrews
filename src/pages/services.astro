@@ -1,0 +1,372 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { links, serviceGroups } from '../data/site';
+---
+
+<Layout
+  title="Services & Prices | Tamiko Andrews, Saco, Maine"
+  description="Signature haircuts from $85, Kérastase Fusio-Dose rituals, curl finishes and luxury masks with Tamiko Andrews at Salon 212 in Saco, Maine."
+>
+  <div class="intro">
+    <h1>Services</h1>
+    <p>
+      I specialize exclusively in precision cutting, luxury treatments, and styling—I do not offer
+      hair color services.
+    </p>
+  </div>
+
+  <form class="visit" id="visit" action="/contact">
+    <div>
+      {
+        serviceGroups.map((group) => (
+          <section>
+            <h2>{group.title}</h2>
+            {group.services.map((service) => (
+              <article>
+                <h3>{service.name}</h3>
+                <p class="price">
+                  ${service.price}
+                  {service.addOn && <span>Add-on</span>}
+                </p>
+                <p class="description">
+                  {service.description}
+                  {service.note && <em>{service.note}</em>}
+                </p>
+                <label class="add">
+                  <input
+                    type="checkbox"
+                    name="visit"
+                    value={service.slug}
+                    data-name={service.name}
+                    data-price={service.price}
+                    data-add-on={service.addOn}
+                    aria-label={`Add ${service.name} to your visit`}
+                  />
+                  <span class="off">Add to visit</span>
+                  <span class="on">Added</span>
+                </label>
+              </article>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+
+    <aside class="panel" aria-labelledby="panel-title">
+      <h2 id="panel-title">Your visit</h2>
+      <p class="empty">Add services to see your total.</p>
+      <ul></ul>
+      <p class="hint" hidden>
+        Add-ons go alongside a haircut or the Fusio-Dose ritual.
+      </p>
+      <p class="total" aria-live="polite">
+        <span>Total</span>
+        <output>$0</output>
+      </p>
+      <button class="button" type="submit">Request this visit</button>
+    </aside>
+  </form>
+
+  <section class="home-care">
+    <h2>Keep the Salon Feeling Going at Home</h2>
+    <div>
+      <p>
+        Not sure which shampoo, conditioner, or styling product is right for your cut? Browse my
+        curated Kérastase favorites online anytime—or ask during your visit for a personalized
+        home-care prescription.
+      </p>
+      <a class="button button-light" href={links.shopKerastase}>Shop Kérastase</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#visit');
+
+  if (form) {
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="visit"]')];
+    const list = form.querySelector('.panel ul')!;
+    const total = form.querySelector('output')!;
+    const hint = form.querySelector<HTMLElement>('.hint')!;
+
+    const update = () => {
+      const chosen = boxes.filter((box) => box.checked);
+      list.replaceChildren(
+        ...chosen.map((box) => {
+          const item = document.createElement('li');
+          const name = document.createElement('span');
+          const price = document.createElement('span');
+          name.textContent = box.dataset.name ?? '';
+          price.textContent = `$${box.dataset.price}`;
+          item.append(name, price);
+          return item;
+        })
+      );
+      total.textContent = `$${chosen.reduce((sum, box) => sum + Number(box.dataset.price), 0)}`;
+      hint.hidden = !chosen.length || chosen.some((box) => !('addOn' in box.dataset));
+      form.classList.toggle('has-items', chosen.length > 0);
+    };
+
+    form.addEventListener('change', update);
+    // Browsers restore ticked boxes on Back, after this script has run.
+    window.addEventListener('pageshow', update);
+    update();
+  }
+</script>
+
+<style>
+  .intro,
+  .home-care {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    padding-inline: var(--gutter);
+  }
+
+  .intro {
+    align-items: end;
+    padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .intro p {
+    max-width: 36rem;
+    font-size: 1.1875rem;
+  }
+
+  .visit {
+    display: grid;
+    grid-template-columns: 1fr minmax(20rem, 26rem);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    padding: var(--section) var(--gutter);
+    background: var(--paper);
+  }
+
+  section + section {
+    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.75rem 2rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--accent);
+    transition: border-color 0.3s;
+  }
+
+  article:has(:checked) {
+    border-color: var(--ink);
+  }
+
+  .price {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 1.8vw, 1.5rem);
+    line-height: 1.15;
+  }
+
+  .price span {
+    font-family: var(--text);
+    font-size: 1rem;
+    color: var(--accent-darker);
+  }
+
+  .description {
+    grid-column: 1 / -1;
+    max-width: 40rem;
+  }
+
+  .description em {
+    display: block;
+    margin-top: 0.5rem;
+    font-style: normal;
+    color: var(--accent-darker);
+  }
+
+  .add {
+    grid-column: 1 / -1;
+    justify-self: start;
+    position: relative;
+    margin-top: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    border: 1px solid var(--ink);
+    font-size: 1rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .add input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .add:hover {
+    background: var(--accent-light);
+  }
+
+  .add:has(:checked) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .add:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .add .on,
+  .add:has(:checked) .off {
+    display: none;
+  }
+
+  .add:has(:checked) .on {
+    display: inline;
+  }
+
+  .panel {
+    position: sticky;
+    top: calc(var(--header) + 1.5rem);
+    align-self: start;
+    padding: 2rem;
+    background: var(--accent-gradient);
+  }
+
+  .panel h2 {
+    font-size: 1.75rem;
+  }
+
+  .panel ul {
+    list-style: none;
+  }
+
+  .empty {
+    margin-top: 0.75rem;
+  }
+
+  .has-items .empty,
+  .visit:not(.has-items) .panel :is(ul, .total, .button) {
+    display: none;
+  }
+
+  .panel :global(li),
+  .total {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    line-height: 1.4;
+  }
+
+  .panel :global(li) {
+    margin-top: 1rem;
+  }
+
+  .hint {
+    margin-top: 1rem;
+    line-height: 1.5;
+  }
+
+  .total {
+    align-items: baseline;
+    margin-block: 1.25rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--accent-dark);
+    font-family: var(--display);
+    font-size: 1.25rem;
+  }
+
+  .total output {
+    font-size: 2.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .panel .button {
+    width: 100%;
+  }
+
+  .home-care {
+    padding-block: var(--section);
+    background: var(--accent-darker);
+    color: var(--paper);
+  }
+
+  .home-care p {
+    max-width: 36rem;
+    margin-bottom: 1.75rem;
+  }
+
+  @media (max-width: 960px) {
+    .intro,
+    .home-care,
+    .visit {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Becomes a bar that follows along the bottom once something is added. */
+    .panel {
+      top: auto;
+      bottom: 0;
+      display: none;
+      align-self: end;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.25rem 1rem;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 0.9rem var(--gutter) max(0.9rem, env(safe-area-inset-bottom));
+      background: var(--accent);
+    }
+
+    .has-items .panel {
+      display: grid;
+    }
+
+    .panel h2,
+    .has-items .panel ul {
+      display: none;
+    }
+
+    .hint {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .total {
+      justify-content: start;
+      gap: 0.6rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1.1rem;
+    }
+
+    .total output {
+      font-size: 1.75rem;
+    }
+
+    .panel .button {
+      width: auto;
+      padding-inline: 1.4rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    article {
+      gap: 0.75rem 1rem;
+    }
+
+    .price {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.25rem;
+    }
+  }
+</style>
