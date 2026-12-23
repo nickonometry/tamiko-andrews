@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { links, serviceGroups } from '../data/site';
+import VisitSteps from '../components/VisitSteps.astro';
+import { links, serviceGroups, services } from '../data/site';
 ---
 
 <Layout
@@ -43,7 +44,10 @@ import { links, serviceGroups } from '../data/site';
                     aria-label={`Add ${service.name} to your visit`}
                   />
                   <span class="off">Add to visit</span>
-                  <span class="on">Added</span>
+                  <span class="on">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 8.5 3.5 3.5 7.5-8" pathLength="1" /></svg>
+                    Added
+                  </span>
                 </label>
               </article>
             ))}
@@ -55,7 +59,19 @@ import { links, serviceGroups } from '../data/site';
     <aside class="panel" aria-labelledby="panel-title">
       <h2 id="panel-title">Your visit</h2>
       <p class="empty">Add services to see your total.</p>
-      <ul></ul>
+      <ul>
+        {
+          services.map(({ slug, name, price }) => (
+            <li data-slug={slug} hidden>
+              <span>{name}</span>
+              <span>${price}</span>
+              <button type="button" aria-label={`Remove ${name}`}>
+                Remove
+              </button>
+            </li>
+          ))
+        }
+      </ul>
       <p class="hint" hidden>
         Add-ons go alongside a haircut or the Fusio-Dose ritual.
       </p>
@@ -64,6 +80,7 @@ import { links, serviceGroups } from '../data/site';
         <output>$0</output>
       </p>
       <button class="button" type="submit">Request this visit</button>
+      <VisitSteps level={3} />
     </aside>
   </form>
 
@@ -81,34 +98,59 @@ import { links, serviceGroups } from '../data/site';
 </Layout>
 
 <script>
+  import { showVisitSteps, visitFromUrl } from '../scripts/visit';
+
   const form = document.querySelector<HTMLFormElement>('#visit');
 
   if (form) {
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="visit"]')];
-    const list = form.querySelector('.panel ul')!;
+    const items = [...form.querySelectorAll<HTMLElement>('.panel li[data-slug]')];
     const total = form.querySelector('output')!;
     const hint = form.querySelector<HTMLElement>('.hint')!;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const update = () => {
       const chosen = boxes.filter((box) => box.checked);
-      list.replaceChildren(
-        ...chosen.map((box) => {
-          const item = document.createElement('li');
-          const name = document.createElement('span');
-          const price = document.createElement('span');
-          name.textContent = box.dataset.name ?? '';
-          price.textContent = `$${box.dataset.price}`;
-          item.append(name, price);
-          return item;
-        })
-      );
-      total.textContent = `$${chosen.reduce((sum, box) => sum + Number(box.dataset.price), 0)}`;
+      const slugs = chosen.map((box) => box.value);
+      const sum = `$${chosen.reduce((acc, box) => acc + Number(box.dataset.price), 0)}`;
+
+      items.forEach((item) => (item.hidden = !slugs.includes(item.dataset.slug ?? '')));
+      showVisitSteps(slugs);
       hint.hidden = !chosen.length || chosen.some((box) => !('addOn' in box.dataset));
       form.classList.toggle('has-items', chosen.length > 0);
+
+      if (total.textContent !== sum) {
+        const rising = Number(sum.slice(1)) > Number(total.textContent?.slice(1));
+        total.textContent = sum;
+        if (!calm.matches) {
+          total.animate(
+            [{ translate: `0 ${rising ? 0.5 : -0.5}em`, opacity: 0, filter: 'blur(4px)' }, {}],
+            { duration: 400, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }
+          );
+        }
+      }
     };
 
+    items.forEach((item) =>
+      item.querySelector('button')?.addEventListener('click', () => {
+        const box = boxes.find(({ value }) => value === item.dataset.slug)!;
+        box.checked = false;
+        update();
+        // This button is hidden now; keep keyboard users in the panel if they can stay.
+        const next = items.find((other) => !other.hidden)?.querySelector('button');
+        (next ?? box).focus({ preventScroll: true });
+      })
+    );
+
+    // Arriving from Home with a starting point: /services?visit=haircut&visit=mask
+    // Skipped on Back and reload, where the browser restores the visitor's own choices.
+    const [arrival] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    if (arrival?.type === 'navigate') {
+      const wanted = visitFromUrl();
+      if (wanted.length) boxes.forEach((box) => (box.checked = wanted.includes(box.value)));
+    }
+
     form.addEventListener('change', update);
-    // Browsers restore ticked boxes on Back, after this script has run.
     window.addEventListener('pageshow', update);
     update();
   }
@@ -124,7 +166,7 @@ import { links, serviceGroups } from '../data/site';
   }
 
   .intro {
-    align-items: end;
+    align-items: last baseline;
     padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 5vw, 4.5rem);
   }
 
@@ -178,7 +220,7 @@ import { links, serviceGroups } from '../data/site';
 
   .description {
     grid-column: 1 / -1;
-    max-width: 40rem;
+    max-width: 34rem;
   }
 
   .description em {
@@ -224,6 +266,29 @@ import { links, serviceGroups } from '../data/site';
     outline-offset: 4px;
   }
 
+  .on svg {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.35rem;
+    vertical-align: -0.12em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .on path {
+      stroke-dasharray: 1;
+      transition: stroke-dashoffset 0.35s 0.08s var(--ease);
+    }
+
+    @starting-style {
+      .on path {
+        stroke-dashoffset: 1;
+      }
+    }
+  }
+
   .add .on,
   .add:has(:checked) .off {
     display: none;
@@ -258,7 +323,35 @@ import { links, serviceGroups } from '../data/site';
     display: none;
   }
 
-  .panel :global(li),
+  .panel ul li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1.5rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel ul button {
+    justify-self: start;
+    min-height: 1.75rem;
+    border: 0;
+    background: none;
+    color: var(--accent-darker);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .panel ul button:focus-visible {
+    outline-offset: 0;
+  }
+
+  .panel ul button:hover {
+    color: var(--ink);
+  }
+
   .total {
     display: flex;
     justify-content: space-between;
@@ -266,7 +359,7 @@ import { links, serviceGroups } from '../data/site';
     line-height: 1.4;
   }
 
-  .panel :global(li) {
+  .panel ul li {
     margin-top: 1rem;
   }
 
@@ -287,6 +380,10 @@ import { links, serviceGroups } from '../data/site';
   .total output {
     font-size: 2.25rem;
     letter-spacing: -0.02em;
+  }
+
+  .panel :global(.steps) {
+    margin-top: 1.75rem;
   }
 
   .panel .button {
@@ -329,7 +426,9 @@ import { links, serviceGroups } from '../data/site';
       display: grid;
     }
 
+    /* The steps are waiting on the contact page instead. */
     .panel h2,
+    .panel :global(.steps),
     .has-items .panel ul {
       display: none;
     }

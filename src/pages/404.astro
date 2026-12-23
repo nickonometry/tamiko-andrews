@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Page not found | Tamiko Andrews"
+  description="This page could not be found."
+>
+  <div class="missing">
+    <h1>This page didn’t make the cut</h1>
+    <p>The link may be old or mistyped. The good stuff is still here.</p>
+    <div class="actions">
+      <a class="button" href="/services">See services and prices</a>
+      <a href="/">Back to home</a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .missing {
+    padding: var(--page-top) var(--gutter) var(--section);
+  }
+
+  h1 {
+    max-width: 9em;
+  }
+
+  p {
+    margin-block: 1.75rem 2.5rem;
+    font-size: 1.1875rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+</style>

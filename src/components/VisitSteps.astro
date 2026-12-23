@@ -1,0 +1,70 @@
+---
+import { visitSteps } from '../data/site';
+
+interface Props {
+  /** Heading level, to fit the page it sits in. */
+  level?: 2 | 3;
+}
+
+const { level = 2 } = Astro.props;
+const Heading = `h${level}` as const;
+---
+
+<div class="steps" data-visit-steps hidden>
+  <Heading class="title">How it will go</Heading>
+  <ol>
+    {
+      visitSteps.map(({ text, service, unless }) => (
+        <li data-service={service} data-unless={unless} hidden>
+          {text}
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .title {
+    font-size: 1.3rem;
+  }
+
+  ol {
+    margin-top: 0.75rem;
+    padding-left: 1.4rem;
+  }
+
+  li {
+    padding-block: 0.3rem;
+    line-height: 1.45;
+    transition: opacity 0.5s;
+  }
+
+  li::marker {
+    font-family: var(--display);
+    color: var(--accent-darker);
+  }
+
+  @starting-style {
+    li {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* New steps open a gap in the running order and settle into it. */
+    li {
+      height: auto;
+      transition:
+        height 0.45s var(--ease),
+        padding 0.45s var(--ease),
+        opacity 0.5s 0.12s;
+    }
+
+    @starting-style {
+      li {
+        height: 0;
+        padding-block: 0;
+      }
+    }
+  }
+</style>

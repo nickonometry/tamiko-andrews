@@ -33,8 +33,9 @@ const { title, description, overlayHeader = false } = Astro.props;
     />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <Header overlay={overlayHeader} />
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />

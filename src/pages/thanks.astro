@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import VisitSteps from '../components/VisitSteps.astro';
+import { links } from '../data/site';
+---
+
+<Layout
+  title="Message sent | Tamiko Andrews"
+  description="Your message to Tamiko Andrews has been sent."
+>
+  <div class="thanks">
+    <h1>Thank you<span id="name"></span></h1>
+    <p>Your message is sent. I’ll reply to the email or phone number you gave to sort out the details.</p>
+    <VisitSteps />
+    <div class="actions">
+      <a class="button" href="/">Back to home</a>
+      <a href={links.instagram}>See my work on Instagram</a>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { SENT_KEY, showVisitSteps } from '../scripts/visit';
+
+  try {
+    const sent = JSON.parse(sessionStorage.getItem(SENT_KEY) ?? 'null');
+    sessionStorage.removeItem(SENT_KEY);
+    if (sent?.name && sent.name.length <= 20) {
+      document.getElementById('name')!.textContent = `, ${sent.name}`;
+    }
+    if (Array.isArray(sent?.visit)) showVisitSteps(sent.visit);
+  } catch {
+    // Nothing stored or storage blocked: the plain thank-you stands.
+  }
+</script>
+
+<style>
+  .thanks {
+    padding: var(--page-top) var(--gutter) var(--section);
+  }
+
+  h1 {
+    max-width: 12em;
+  }
+
+  p {
+    max-width: 34rem;
+    margin-block: 1.75rem 2.5rem;
+    font-size: 1.1875rem;
+  }
+
+  .thanks :global(.steps) {
+    max-width: 34rem;
+    margin-bottom: 2.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--accent-dark);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+</style>

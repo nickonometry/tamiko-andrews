@@ -18,12 +18,20 @@
   --display: 'Tenor Sans', 'Gill Sans', sans-serif;
   --text: 'Hanken Grotesk', 'Helvetica Neue', sans-serif;
 
+  /* Dimmed ends of the scroll effects. Both stay above 3:1 for large text. */
+  --dim-on-light: color-mix(in srgb, var(--accent-darker) 68%, var(--accent-dark));
+  --dim-on-dark: color-mix(in srgb, var(--accent-dark) 65%, var(--accent));
+
   --gutter: max(clamp(1.25rem, 5vw, 5rem), calc((100vw - 88rem) / 2));
   --section: clamp(4.5rem, 9vw, 8.5rem);
   --header: 5rem;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* Space between the header and an inner page's heading. */
   --page-top: clamp(2.5rem, 7vw, 6.5rem);
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -63,6 +71,7 @@ body {
 
 main {
   flex: 1;
+  outline: none;
 }
 
 h1,
@@ -89,8 +98,28 @@ h3 {
   font-size: clamp(1.3rem, 1.8vw, 1.5rem);
 }
 
-p {
+p,
+li {
   text-wrap: pretty;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.skip {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 20;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.skip:not(:focus) {
+  transform: translateY(-200%);
 }
 
 a {

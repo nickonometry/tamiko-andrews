@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import VisitSteps from '../components/VisitSteps.astro';
 import { links } from '../data/site';
 ---
 
@@ -16,12 +17,14 @@ import { links } from '../data/site';
       </p>
       <p>You’ll find me at Salon 212 in Saco, Maine.</p>
       <p><a href={links.instagram}>See my work on Instagram</a></p>
+      <VisitSteps />
     </div>
 
     {/* The form name is what Netlify files submissions under. Keep it stable. */}
     <form
       name="netlify-form-example"
       method="POST"
+      action="/thanks"
       data-netlify="true"
       data-netlify-honeypot="bot-field"
     >
@@ -55,7 +58,7 @@ import { links } from '../data/site';
         <input name="event-date" id="event-date" type="date" />
       </div>
       <div class="field">
-        <label for="event">Details</label>
+        <label for="event">Details (optional)</label>
         <textarea name="event" id="event" rows="7"></textarea>
       </div>
       <button class="button" type="submit">Send message</button>
@@ -65,17 +68,31 @@ import { links } from '../data/site';
 
 <script>
   import { services } from '../data/site';
+  import { SENT_KEY, showVisitSteps, visitFromUrl } from '../scripts/visit';
 
   // Arriving from the visit planner: /contact?visit=haircut&visit=mask
-  const slugs = new URLSearchParams(window.location.search).getAll('visit');
+  const slugs = visitFromUrl();
   const chosen = services.filter((service) => slugs.includes(service.slug));
+  const visit = chosen.map(({ slug }) => slug);
   const details = document.querySelector<HTMLTextAreaElement>('#event');
+
+  showVisitSteps(visit);
 
   if (chosen.length && details && !details.value) {
     const lines = chosen.map(({ name, price }) => `- ${name} ($${price})`);
     const total = chosen.reduce((sum, { price }) => sum + price, 0);
     details.value = `I'd like to request:\n${lines.join('\n')}\nTotal: $${total}\n`;
   }
+
+  document.querySelector<HTMLFormElement>('form')?.addEventListener('submit', (event) => {
+    const data = new FormData(event.currentTarget as HTMLFormElement);
+    const name = String(data.get('name') ?? '').trim().split(/\s+/)[0];
+    try {
+      sessionStorage.setItem(SENT_KEY, JSON.stringify({ name, visit }));
+    } catch {
+      // Storage can be blocked; the thank-you page works without it.
+    }
+  });
 </script>
 
 <style>
@@ -89,6 +106,13 @@ import { links } from '../data/site';
   .intro p {
     max-width: 30rem;
     margin-top: 1.25rem;
+  }
+
+  .intro :global(.steps) {
+    max-width: 28rem;
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--accent-dark);
   }
 
   form {

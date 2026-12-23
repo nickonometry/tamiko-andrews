@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import seated from '../assets/images/contact.jpeg';
 import standing from '../assets/images/tamiko.jpeg';
-import { links, services } from '../data/site';
+import { links, services, wishes } from '../data/site';
 
 const statement =
   'By focusing strictly on cutting and hair health rather than color, every appointment is unhurried, intentional, and tailored entirely to your hair’s natural texture, density, and daily routine.'.split(
@@ -63,8 +63,17 @@ const credits = [
   <section class="menu">
     <div class="menu-intro">
       <h2>Cutting, treatments and styling</h2>
-      <p>Open a service to see what’s included, or put together a visit and see the total.</p>
-      <a class="button" href="/services#visit">Plan your visit</a>
+      <p>Open a service to see what’s included, or start with what you’re after and I’ll suggest a visit.</p>
+      <h3 id="wishes">I’m after</h3>
+      <ul class="wishes" aria-labelledby="wishes">
+        {
+          wishes.map(({ text, visit }) => (
+            <li>
+              <a href={`/services?${new URLSearchParams(visit.map((slug) => ['visit', slug]))}#visit`}>{text}</a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
     <div>
       {
@@ -224,6 +233,28 @@ const credits = [
     margin: 1.25rem 0 2rem;
   }
 
+  .wishes {
+    margin-top: 0.5rem;
+    list-style: none;
+  }
+
+  .wishes a {
+    display: inline-block;
+    padding-block: 0.45rem;
+    font-size: 1.1875rem;
+    text-decoration: none;
+    background:
+      linear-gradient(var(--ink), var(--ink)) 0 86% / 0 1px no-repeat,
+      linear-gradient(var(--accent-dark), var(--accent-dark)) 0 86% / 100% 1px no-repeat;
+    transition: background-size 0.45s var(--ease);
+  }
+
+  .wishes a:is(:hover, :focus-visible) {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+
   details {
     border-top: 1px solid var(--accent);
   }
@@ -247,6 +278,7 @@ const credits = [
   }
 
   .price {
+    font-variant-numeric: tabular-nums;
     font-family: var(--display);
     font-size: 1.4rem;
     white-space: nowrap;
@@ -302,7 +334,7 @@ const credits = [
 
   .credits li {
     padding-block: 0.12em;
-    border-top: 1px solid rgb(228 213 192 / 0.28);
+    border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
     font-family: var(--display);
     font-size: clamp(1.75rem, 6.2vw, 5.9rem);
     line-height: 1.2;
@@ -312,7 +344,7 @@ const credits = [
   }
 
   .credits li:last-child {
-    border-bottom: 1px solid rgb(228 213 192 / 0.28);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   }
 
   .credits p {
@@ -369,14 +401,14 @@ const credits = [
 
   @keyframes ink-in {
     from {
-      color: var(--accent-dark);
+      color: var(--dim-on-light);
     }
   }
 
   @keyframes spotlight {
     0%,
     100% {
-      color: var(--accent-dark);
+      color: var(--dim-on-dark);
     }
     35%,
     65% {

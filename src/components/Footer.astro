@@ -1,7 +1,7 @@
 ---
 import { links, pages } from '../data/site';
 
-const onContact = Astro.url.pathname.startsWith('/contact');
+const onContact = /^\/(contact|thanks)/.test(Astro.url.pathname);
 ---
 
 <footer>

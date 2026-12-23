@@ -71,3 +71,22 @@ export const serviceGroups: ServiceGroup[] = [
 ];
 
 export const services = serviceGroups.flatMap((group) => group.services);
+
+/** What happens in the chair, in order. A step shows when its service is chosen. */
+export const visitSteps: { text: string; service: string; unless?: string }[] = [
+  { text: 'We talk through your hair, your routine and what you want', service: 'haircut' },
+  { text: 'A relaxing Kérastase shampoo ritual', service: 'haircut' },
+  { text: 'Your Fusio-Dose, blended fresh at the bowl', service: 'fusio-dose' },
+  { text: 'A rich masque and a scalp massage', service: 'mask' },
+  { text: 'Your cut, tailored to your texture and bone structure', service: 'haircut' },
+  { text: 'A signature blowout or polished style', service: 'haircut', unless: 'curl-finish' },
+  { text: 'Soft waves or bouncy curls to finish', service: 'curl-finish' },
+];
+
+/** Starting points for people who know what they want, but not what it's called. */
+export const wishes = [
+  { text: 'A new shape', visit: ['haircut'] },
+  { text: 'Help with dry, dull or frizzy hair', visit: ['haircut', 'fusio-dose'] },
+  { text: 'Hair that’s ready for dinner', visit: ['haircut', 'curl-finish'] },
+  { text: 'A longer stay at the shampoo bowl', visit: ['haircut', 'mask'] },
+];
